@@ -3,6 +3,13 @@
 Each release names what changed for someone running the plugin. The pull
 requests hold the reasons and the evidence.
 
+## Unreleased
+
+- `cub config examples` points the Kubara kind lab at `cub kubara` v0.6.0, the
+  release that works on hub.confighub.com and any ConfigHub from v0.10 on, and
+  installs k8sbot in place of argobot. The snapshot reads confighub/examples at
+  `95f6cc8`.
+
 ## 0.6.61
 
 - The schema step in `cub config check` and `cub stack check` accepts a null in a
