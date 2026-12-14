@@ -134,6 +134,47 @@ test('--cluster narrows the render and the stack to one cluster', () => {
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
 
+test('PlatformSetup (Kubara v0.19+) config.yaml with spec.hub and spec.spokes is accepted and narrowed', () => {
+  const platformSetup = [
+    'apiVersion: kubara.io/v1alpha7',
+    'kind: PlatformSetup',
+    'metadata:',
+    '  name: platform',
+    'spec:',
+    '  bootstrapCatalog: oci://ghcr.io/kubara-io/catalogs/bootstrap:2026.50.2',
+    '  gitops:',
+    '    engine: argocd',
+    '    selfManaged: enabled',
+    '  hub:',
+    '    name: hub',
+    '    stage: dev',
+    '  spokes:',
+    '    - name: spoke',
+    '      stage: prod',
+    '',
+  ].join('\n');
+  const f = scratch();
+  try {
+    writeFileSync(join(f.platform, 'config.yaml'), platformSetup);
+    const full = f.fromKubara();
+    assert.equal(full.status, 0, full.stderr);
+    assert.deepEqual(readYamlFile(join(f.out, 'stack.yaml')).spec.source.clusters, ['hub', 'spoke']);
+
+    const narrowed = f.fromKubara('--cluster', 'spoke');
+    assert.equal(narrowed.status, 0, narrowed.stderr);
+    assert.deepEqual(readYamlFile(join(f.out, 'stack.yaml')).spec.source.clusters, ['spoke']);
+
+    const unknown = f.fromKubara('--cluster', 'edge');
+    assert.equal(unknown.status, 2);
+    assert.match(unknown.stderr, /config\.yaml has no cluster edge; it names hub, spoke/);
+
+    writeFileSync(join(f.platform, 'config.yaml'), 'apiVersion: kubara.io/v1alpha7\nkind: PlatformSetup\nspec:\n  gitops:\n    engine: argocd\n');
+    const empty = f.fromKubara();
+    assert.equal(empty.status, 2);
+    assert.match(empty.stderr, /names no clusters/);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
 test('without cub kubara v0.2.3, or with a platform it cannot read, from-kubara says what to do and writes no stack', () => {
   const install = /cub plugin install confighub\/kubara-confighub/;
   const cases = [
