@@ -3,12 +3,17 @@
 Each release names what changed for someone running the plugin. The pull
 requests hold the reasons and the evidence.
 
-## Unreleased
+## 0.6.62
 
+- `cub stack from-kubara` accepts Kubara v0.19+ `PlatformSetup` configs
+  (`kubara.io/v1alpha7`, with `spec.hub` and `spec.spokes[]`) alongside legacy
+  `clusters[]` configs, normalizing both for cluster validation and `--cluster`
+  narrowing (#117).
 - `cub config examples` points the Kubara kind lab at `cub kubara` v0.6.0, the
   release that works on hub.confighub.com and any ConfigHub from v0.10 on, and
   installs k8sbot in place of argobot. The snapshot reads confighub/examples at
-  `95f6cc8`.
+  `95f6cc8` (#116).
+- `cub config check` drops the `cub stack` and `cub app` footer slogan (#115).
 
 ## 0.6.61
 
